@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnyxLab — Crie e edite projetos com IA</title>
+  <meta name="description" content="SnyxLab: extensão com IA para criar e editar projetos, prompts rápidos, voz e commits no GitHub. Teste grátis por 3 dias, sem cartão.">
+  <meta name="theme-color" content="#070b1d">
+  <meta property="og:title" content="SnyxLab — Crie e edite projetos com IA">
+  <meta property="og:description" content="Teste grátis por 3 dias. Planos a partir de R$ 5,99, licença ativada na extensão.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23070b1d'/%3E%3Cpath d='M44 14H24l14 12-14 12h20' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Logo SnyxLab em SVG (sem depender de imagem binária) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="snyx-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#a78bfa"/>
+        <stop offset=".55" stop-color="#6366f1"/>
+        <stop offset="1" stop-color="#22d3ee"/>
+      </linearGradient>
+      <symbol id="snyx-logo" viewBox="0 0 64 64">
+        <rect x="2" y="2" width="60" height="60" rx="15" fill="#0b1130"/>
+        <rect x="2" y="2" width="60" height="60" rx="15" fill="none" stroke="url(#snyx-grad)" stroke-width="2" opacity=".65"/>
+        <path d="M45 15H23l15 13-15 13h22" fill="none" stroke="url(#snyx-grad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M27 50h10l-1.6-5.2a4.5 4.5 0 0 1 4.3-5.8h-5.4a4.5 4.5 0 0 1 4.3 5.8L37 50" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+        <circle cx="32" cy="47.5" r="1.6" fill="#22d3ee"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ LOJA PÚBLICA ============ -->
+  <section id="store-screen" class="store-screen">
+    <div class="bg-orbs" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+
+    <header class="store-header">
+      <a class="store-brand" href="#" id="store-brand-link" aria-label="SnyxLab — início">
+        <svg class="brand-mark" aria-hidden="true"><use href="#snyx-logo"/></svg>
+        <strong>Snyx<span class="grad-text">Lab</span></strong>
+      </a>
+      <nav class="store-nav">
+        <a href="#recursos">Recursos</a>
+        <a href="#planos">Planos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#faq">FAQ</a>
+        <button id="admin-login-btn" class="btn btn-outline">Área do admin</button>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span> Extensão de IA para quem constrói na web</p>
+        <h1>Crie e edite projetos <span class="grad-text">com IA</span>, direto do navegador.</h1>
+        <p class="hero-sub">Painel lateral inteligente, Studio de criação, prompts rápidos, ditado por voz e
+          commits no GitHub — tudo numa extensão só, ativada com a sua chave de licença.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary btn-lg" href="#planos">Testar grátis por 3 dias</a>
+          <a class="btn btn-ghost btn-lg" href="#recursos">Ver recursos</a>
+        </div>
+        <ul class="hero-proof">
+          <li>✓ Sem cartão no teste</li>
+          <li>✓ Chave gerada na hora</li>
+          <li>✓ Planos a partir de R$ 5,99</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="mock-window">
+          <div class="mock-bar"><span></span><span></span><span></span><em>snyxlab · studio</em></div>
+          <div class="mock-body">
+            <div class="mock-side">
+              <svg class="brand-mark sm"><use href="#snyx-logo"/></svg>
+              <i class="on"></i><i></i><i></i><i></i>
+            </div>
+            <div class="mock-main">
+              <div class="mock-msg user">Cria uma landing page para minha loja, com checkout Pix.</div>
+              <div class="mock-msg ai">
+                <strong>SnyxLab</strong>
+                <p>Pronto! Montei a página, liguei o checkout e deixei o commit preparado.</p>
+                <div class="mock-code"><span class="c1">+ index.html</span><span class="c2">+ checkout.js</span><span class="c3">✓ commit no GitHub</span></div>
+              </div>
+              <div class="mock-input">Descreva o que você quer criar…<b>↑</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="float-card fc-a"><strong>3 dias grátis</strong><span>10 créditos · sem cartão</span></div>
+        <div class="float-card fc-b"><strong>Licença ativa</strong><span>chave validada na extensão</span></div>
+      </div>
+    </div>
+
+    <main class="store-main">
+      <div id="store-config-warning" class="alert alert-warn" hidden>
+        <strong>Loja em configuração.</strong>
+        <p>Os planos ainda não puderam ser carregados do banco. Confira sua conexão e tente de novo em instantes.</p>
+      </div>
+
+      <section id="recursos" class="store-section">
+        <p class="eyebrow center">Recursos</p>
+        <h2>Tudo que você precisa, <span class="grad-text">num lugar só</span></h2>
+        <p class="store-sub">A extensão SnyxLab trabalha ao lado do seu projeto, sem trocar de aba a cada ideia.</p>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-ico">✦</div>
+            <h3>Painel lateral com IA</h3>
+            <p>Peça, edite e refine seu projeto conversando com a IA sem sair da página.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-ico">⬡</div>
+            <h3>SnyxLab Studio</h3>
+            <p>Ambiente de criação web para montar páginas e telas com ajuda da IA.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-ico">⚡</div>
+            <h3>Prompts rápidos</h3>
+            <p>Atalhos prontos para as tarefas mais comuns: criar, corrigir, melhorar e publicar.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-ico">🎙</div>
+            <h3>Ditado por voz</h3>
+            <p>Fale o que você quer e a extensão transforma em comando para a IA.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-ico">⎇</div>
+            <h3>Commits no GitHub</h3>
+            <p>Envie as alterações direto para o seu repositório, com o seu token, sem intermediário.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-ico">⚿</div>
+            <h3>Licença simples</h3>
+            <p>Uma chave, ativação por dispositivo e créditos claros. Sem pegadinha.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="planos" class="store-section">
+        <p class="eyebrow center">Planos</p>
+        <h2>Comece grátis, <span class="grad-text">evolua quando quiser</span></h2>
+        <p class="store-sub">Preços e condições lidos direto do banco, sempre atualizados. Pagamento via Pix.</p>
+        <div id="store-plans" class="store-plans">
+          <p class="loading">Carregando planos…</p>
+        </div>
+        <p class="plans-note">Teste grátis: 1 por e-mail, chave gerada na hora. Planos pagos: pedido pendente até a confirmação do Pix pelo administrador.</p>
+      </section>
+
+      <section id="como-funciona" class="store-section">
+        <p class="eyebrow center">Como funciona</p>
+        <h2>Do clique à licença <span class="grad-text">em minutos</span></h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Escolha o plano</h3>
+            <p>Teste grátis gera a chave na hora. Nos planos pagos, preencha nome, e-mail e WhatsApp; cupom é opcional.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Pague no Pix</h3>
+            <p>Você recebe o número do pedido e o valor total. O Pix é confirmado manualmente pelo administrador — sem chave falsa nem QR inventado.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Ative na extensão</h3>
+            <p>Com o pagamento confirmado, sua chave de licença é gerada e enviada para você colar na extensão SnyxLab e começar.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="store-section faq-section">
+        <p class="eyebrow center">Perguntas frequentes</p>
+        <h2>Dúvidas <span class="grad-text">comuns</span></h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Como funciona o teste grátis?</summary>
+            <p>Você informa nome e e-mail e a chave de licença aparece na tela na hora, válida por 3 dias com 10 créditos. É 1 teste por e-mail e não pede cartão. Guarde a chave: ela é mostrada uma única vez.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Como pago um plano?</summary>
+            <p>Você faz o pedido no site e recebe o número do pedido com o valor total. O pagamento é via Pix, confirmado manualmente pelo administrador. Assim que ele confirma, sua chave é gerada e enviada para o seu e-mail/WhatsApp.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Onde uso a chave de licença?</summary>
+            <p>Na extensão SnyxLab instalada no Chrome. Cole a chave na tela de ativação e ela fica ligada ao seu dispositivo.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Posso usar em mais de um computador?</summary>
+            <p>A licença tem limite de dispositivos definido no plano/compra. Se trocar de máquina, o administrador pode revogar o dispositivo antigo e liberar o novo.</p>
+          </details>
+          <details class="faq-item">
+            <summary>E se eu perder minha chave?</summary>
+            <p>Por segurança, a chave não fica salva em texto puro no banco, então ela não pode ser reexibida. Fale com o administrador: ele bloqueia a licença antiga e gera uma nova para você.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="cta-final">
+        <svg class="brand-mark lg" aria-hidden="true"><use href="#snyx-logo"/></svg>
+        <h2>Pronto para criar com IA?</h2>
+        <p>Comece pelo teste grátis de 3 dias e sinta a diferença no seu próximo projeto.</p>
+        <a class="btn btn-primary btn-lg" href="#planos">Testar grátis por 3 dias</a>
+      </section>
+    </main>
+
+    <footer class="store-footer">
+      <div class="footer-brand">
+        <svg class="brand-mark sm" aria-hidden="true"><use href="#snyx-logo"/></svg>
+        <strong>Snyx<span class="grad-text">Lab</span></strong>
+        <span class="muted">Crie e edite projetos com IA</span>
+      </div>
+      <nav class="footer-nav">
+        <a href="#recursos">Recursos</a>
+        <a href="#planos">Planos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <p class="muted">Pagamento Pix confirmado manualmente pelo administrador após o pedido. Teste grátis limitado a 1 por e-mail.</p>
+    </footer>
+  </section>
+
+  <!-- ============ LOGIN / PRIMEIRO ACESSO ============ -->
+  <section id="login-screen" class="login-screen" hidden>
+    <div class="bg-orbs" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+    <div class="login-card">
+      <svg class="brand-mark xl" aria-hidden="true"><use href="#snyx-logo"/></svg>
+      <h1>Snyx<span class="grad-text">Lab</span></h1>
+      <p class="login-sub">Área do administrador — licenças e vendas</p>
+
+      <div id="config-warning" class="alert alert-warn" hidden>
+        <strong>Site ainda não configurado.</strong>
+        <p>Falta a chave publicável do Supabase em <code>config.js</code> (Supabase Dashboard → Project Settings → API Keys). Nunca use a chave <code>service_role</code> aqui.</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-login" class="auth-tab active">Entrar</button>
+        <button type="button" id="tab-signup" class="auth-tab">Primeiro acesso</button>
+      </div>
+
+      <form id="login-form" autocomplete="on">
+        <label class="field">
+          <span>E-mail do administrador</span>
+          <input type="email" id="login-email" required autocomplete="username" placeholder="voce@exemplo.com">
+        </label>
+        <label class="field">
+          <span>Senha</span>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Sua senha">
+        </label>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <p id="login-success" class="form-success" role="status" hidden></p>
+        <button type="submit" id="login-btn" class="btn btn-primary btn-block">Entrar no painel</button>
+      </form>
+
+      <form id="signup-form" autocomplete="on" hidden>
+        <label class="field">
+          <span>Seu nome</span>
+          <input type="text" id="signup-name" autocomplete="name" placeholder="Nome do dono">
+        </label>
+        <label class="field">
+          <span>E-mail</span>
+          <input type="email" id="signup-email" required autocomplete="username" placeholder="voce@exemplo.com">
+        </label>
+        <label class="field">
+          <span>Crie uma senha</span>
+          <input type="password" id="signup-password" required minlength="6" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+        </label>
+        <p id="signup-error" class="form-error" role="alert" hidden></p>
+        <p id="signup-success" class="form-success" role="status" hidden></p>
+        <button type="submit" id="signup-btn" class="btn btn-primary btn-block">Criar conta</button>
+        <p class="login-foot">A conta nova nasce como <strong>cliente</strong>. Ela só vira administrador
+        depois de ser promovida no banco — por segurança, ninguém vira admin só se cadastrando.</p>
+      </form>
+
+      <p class="login-foot">A senha fica somente no Supabase Auth; este site não grava senha nenhuma.
+      O painel só abre para perfil <code>admin</code>.</p>
+      <button type="button" id="back-to-store-btn" class="btn btn-outline btn-block">← Voltar para a loja</button>
+    </div>
+  </section>
+
+  <!-- ============ PAINEL ADMIN ============ -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" aria-hidden="true"><use href="#snyx-logo"/></svg>
+        <div>
+          <strong>Snyx<span class="grad-text">Lab</span></strong>
+          <small>Admin</small>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <button data-view="dashboard" class="nav-item active"><span class="nav-ico">▦</span> Dashboard</button>
+        <button data-view="orders" class="nav-item"><span class="nav-ico">▤</span> Pedidos</button>
+        <button data-view="licenses" class="nav-item"><span class="nav-ico">⚿</span> Licenças</button>
+        <button data-view="payments" class="nav-item"><span class="nav-ico">◈</span> Pagamentos</button>
+        <button data-view="customers" class="nav-item"><span class="nav-ico">◎</span> Clientes</button>
+        <button data-view="plans" class="nav-item"><span class="nav-ico">⬡</span> Planos</button>
+        <button data-view="coupons" class="nav-item"><span class="nav-ico">✂</span> Cupons</button>
+        <button data-view="profiles" class="nav-item"><span class="nav-ico">♟</span> Usuários</button>
+        <button data-view="activations" class="nav-item"><span class="nav-ico">▣</span> Dispositivos</button>
+        <button data-view="usage" class="nav-item"><span class="nav-ico">↯</span> Uso / Créditos</button>
+        <button data-view="audit" class="nav-item"><span class="nav-ico">☰</span> Auditoria</button>
+        <button data-view="settings" class="nav-item"><span class="nav-ico">⚙</span> Configurações</button>
+      </nav>
+      <div class="sidebar-foot">
+        <p id="user-email" class="user-email"></p>
+        <button id="view-store-btn" class="btn btn-outline btn-block">Ver loja</button>
+        <button id="logout-btn" class="btn btn-outline btn-block">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menu-btn" class="btn btn-outline menu-btn" aria-label="Abrir menu">☰</button>
+        <h2 id="view-title">Dashboard</h2>
+        <div class="topbar-actions">
+          <button id="refresh-btn" class="btn btn-outline">↻ Atualizar</button>
+          <button id="quick-license-btn" class="btn btn-primary">+ Nova licença</button>
+        </div>
+      </header>
+
+      <div id="global-error" class="alert alert-error" hidden></div>
+
+      <section id="view-dashboard" class="view">
+        <div class="dash-hero">
+          <svg class="brand-mark lg" aria-hidden="true"><use href="#snyx-logo"/></svg>
+          <div>
+            <h3>Snyx<span class="grad-text">Lab</span> Admin</h3>
+            <p>Vendas, licenças e clientes em tempo real, direto do banco.</p>
+          </div>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Pedidos pendentes aguardando Pix</h3>
+            <div id="pending-orders"></div>
+          </div>
+          <div class="card">
+            <h3>Receita por plano (pedidos pagos)</h3>
+            <div id="revenue-by-plan"></div>
+          </div>
+          <div class="card">
+            <h3>Licenças vencendo em até 7 dias</h3>
+            <div id="expiring-list"></div>
+          </div>
+          <div class="card">
+            <h3>Pedidos recentes</h3>
+            <div id="recent-orders"></div>
+          </div>
+          <div class="card">
+            <h3>Licenças recentes</h3>
+            <div id="recent-licenses"></div>
+          </div>
+          <div class="card">
+            <h3>Atividade recente (auditoria)</h3>
+            <div id="recent-audit"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-orders" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="orders-search" class="search" placeholder="Buscar por cliente, plano, gateway ou ID do pedido…">
+          <select id="orders-status" class="select">
+            <option value="">Todos os status</option>
+            <option value="pending">Pendentes</option>
+            <option value="paid">Pagos</option>
+            <option value="cancelled">Cancelados</option>
+            <option value="refunded">Reembolsados</option>
+            <option value="expired">Expirados</option>
+          </select>
+        </div>
+        <div class="card table-card"><div id="orders-table"></div></div>
+      </section>
+
+      <section id="view-licenses" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="licenses-search" class="search" placeholder="Buscar por cliente, e-mail, plano ou prefixo da chave…">
+          <select id="licenses-status" class="select">
+            <option value="">Todos os status</option>
+            <option value="active">Ativas</option>
+            <option value="blocked">Bloqueadas</option>
+            <option value="expired">Expiradas</option>
+            <option value="revoked">Revogadas</option>
+          </select>
+          <button class="btn btn-primary" data-action="new-license">+ Nova licença</button>
+        </div>
+        <div class="card table-card"><div id="licenses-table"></div></div>
+      </section>
+
+      <section id="view-payments" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="payments-search" class="search" placeholder="Buscar por método, gateway ou ID do pagamento…">
+          <select id="payments-status" class="select">
+            <option value="">Todos os status</option>
+            <option value="paid">Pagos</option>
+            <option value="pending">Pendentes</option>
+            <option value="cancelled">Cancelados</option>
+            <option value="refunded">Reembolsados</option>
+            <option value="failed">Falharam</option>
+          </select>
+        </div>
+        <div class="card table-card"><div id="payments-table"></div></div>
+      </section>
+
+      <section id="view-customers" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="customers-search" class="search" placeholder="Buscar por nome, e-mail ou telefone…">
+          <button class="btn btn-primary" data-action="new-customer">+ Novo cliente</button>
+        </div>
+        <div class="card table-card"><div id="customers-table"></div></div>
+      </section>
+
+      <section id="view-plans" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="plans-search" class="search" placeholder="Buscar plano…">
+          <button class="btn btn-primary" data-action="new-plan">+ Novo plano</button>
+        </div>
+        <div id="plans-grid" class="plans-grid"></div>
+      </section>
+
+      <section id="view-coupons" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="coupons-search" class="search" placeholder="Buscar cupom…">
+          <button class="btn btn-primary" data-action="new-coupon">+ Novo cupom</button>
+        </div>
+        <div class="card table-card"><div id="coupons-table"></div></div>
+      </section>
+
+      <section id="view-profiles" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="profiles-search" class="search" placeholder="Buscar por nome ou e-mail…">
+          <select id="profiles-role" class="select">
+            <option value="">Todos os perfis</option>
+            <option value="admin">Administradores</option>
+            <option value="customer">Clientes</option>
+          </select>
+        </div>
+        <div class="card table-card"><div id="profiles-table"></div></div>
+      </section>
+
+      <section id="view-activations" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="activations-search" class="search" placeholder="Buscar por cliente, dispositivo ou prefixo da chave…">
+          <select id="activations-status" class="select">
+            <option value="">Todos</option>
+            <option value="active">Ativos</option>
+            <option value="revoked">Revogados</option>
+          </select>
+        </div>
+        <div class="card table-card"><div id="activations-table"></div></div>
+      </section>
+
+      <section id="view-usage" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="usage-search" class="search" placeholder="Buscar por tipo de evento ou prefixo da chave…">
+        </div>
+        <div class="card table-card"><div id="usage-table"></div></div>
+      </section>
+
+      <section id="view-audit" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="audit-search" class="search" placeholder="Buscar por ação, tipo ou ID…">
+        </div>
+        <div class="card table-card"><div id="audit-table"></div></div>
+      </section>
+
+      <section id="view-settings" class="view" hidden>
+        <div class="toolbar">
+          <input type="search" id="settings-search" class="search" placeholder="Buscar configuração…">
+          <button class="btn btn-primary" data-action="new-setting">+ Nova configuração</button>
+        </div>
+        <div class="card table-card"><div id="settings-table"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title"></h3>
+        <button id="modal-close" class="btn btn-outline" aria-label="Fechar">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
