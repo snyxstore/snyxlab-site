@@ -319,7 +319,7 @@ function renderStorePlans() {
       <ul>
         <li>${esc(planDurationLabel(p))}</li>
         <li>${esc(planCreditsLabel(p))}</li>
-        <li>${isTrial ? "Chave gerada na hora, sem cartão" : "Licença ativada após confirmação do Pix"}</li>
+        <li>${isTrial ? "Sem criar conta e sem senha — só pegar a chave e entrar na extensão" : "Você cria seu login na compra; licença ativada após confirmação do Pix"}</li>
       </ul>
       <button class="btn btn-primary btn-block" data-buy-plan="${esc(p.slug)}">${isTrial ? "Começar teste grátis" : "Comprar " + esc(p.name)}</button>
     </article>`;
@@ -341,8 +341,10 @@ function trialForm(plan) {
       <input name="customer_email" type="email" required autocomplete="email" placeholder="voce@exemplo.com"></label>
     <label class="field"><span>WhatsApp / telefone (opcional)</span>
       <input name="customer_phone" autocomplete="tel" placeholder="(00) 00000-0000"></label>
-    <p class="modal-note">Sua chave de licença aparece <strong>na próxima tela, uma única vez</strong>.
-      Copie e cole na extensão SnyxLab. É <strong>1 teste por e-mail</strong>.</p>
+    <p class="modal-note"><strong>Teste grátis sem criar conta e sem senha</strong> — só pegar a chave e entrar na extensão.
+      Sua chave de licença aparece <strong>na próxima tela, uma única vez</strong>.
+      Copie e cole na extensão SnyxLab. É <strong>1 teste por e-mail</strong>.
+      Só quando o teste acabar, se quiser continuar, você paga um plano e aí sim cria seu login.</p>
   `, "Gerar minha chave grátis"));
   wireModalForm(async (fd) => {
     const result = await publicApi("rpc/public_claim_trial", {
@@ -383,6 +385,33 @@ function showTrialKey(plan, result) {
   });
 }
 
+/* Compra paga = criar o login do cliente (Supabase Auth, papel customer).
+   O teste grátis NÃO passa por aqui: trial não cria conta nem senha.
+   Se o e-mail já tiver conta, tenta entrar com a senha informada e segue
+   com o pedido de qualquer forma — o pedido nunca trava por causa do login.
+   A senha vai só para o Auth; não é gravada neste site nem no pedido. */
+async function ensureCustomerLogin(name, email, password) {
+  try {
+    const data = await authRequest("signup", {
+      email, password, data: name ? { display_name: name } : {},
+    });
+    return data.access_token
+      ? { status: "created", message: "Seu login foi criado com este e-mail e senha." }
+      : { status: "confirm_email", message: "Seu login foi criado. Confirme o e-mail (se o Supabase pedir) para poder entrar com ele." };
+  } catch (e) {
+    const low = String(e?.message || e).toLowerCase();
+    if (low.includes("already") || low.includes("registered") || low.includes("exists")) {
+      try {
+        await authRequest("token?grant_type=password", { email, password });
+        return { status: "existing", message: "Este e-mail já tinha login e a senha confere — seu pedido segue com esse login." };
+      } catch {
+        return { status: "existing", message: "Este e-mail já tem login. Seu pedido foi criado mesmo assim; para entrar, use a senha que você já tinha (ou recupere o acesso)." };
+      }
+    }
+    return { status: "error", message: "Não consegui criar seu login agora (" + friendlyError(e) + "). Seu pedido foi criado mesmo assim; crie o login depois com o mesmo e-mail." };
+  }
+}
+
 function checkoutForm(plan) {
   openModal(`Comprar ${plan.name}`, modalForm(`
     <div class="checkout-summary">
@@ -395,28 +424,35 @@ function checkoutForm(plan) {
       <input name="customer_email" type="email" required autocomplete="email" placeholder="voce@exemplo.com"></label>
     <label class="field"><span>WhatsApp / telefone (opcional)</span>
       <input name="customer_phone" autocomplete="tel" placeholder="(00) 00000-0000"></label>
+    <label class="field"><span>Crie a senha do seu login *</span>
+      <input name="customer_password" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo de 6 caracteres"></label>
     <label class="field"><span>Cupom de desconto (opcional)</span>
       <input name="coupon_code" placeholder="Ex.: BEMVINDO10" style="text-transform:uppercase"></label>
     <p class="empty" style="text-align:left;padding:0 0 6px">
-      Ao confirmar, seu pedido fica <strong>pendente</strong>. O pagamento Pix é
-      confirmado manualmente pelo administrador e só então sua chave de licença é gerada e enviada.</p>
+      Ao confirmar, <strong>seu login é criado</strong> com este e-mail e senha (é assim que funciona
+      para continuar depois do teste grátis, que não pede conta) e seu pedido fica <strong>pendente</strong>.
+      O pagamento Pix é confirmado manualmente pelo administrador e só então sua chave de licença é gerada e enviada.</p>
   `, "Confirmar pedido"));
   wireModalForm(async (fd) => {
+    const name = String(fd.get("customer_name")).trim();
+    const email = String(fd.get("customer_email")).trim().toLowerCase();
+    // 1) cria o login do cliente; 2) cria o pedido (mesmo se o login já existir).
+    const account = await ensureCustomerLogin(name, email, String(fd.get("customer_password") || ""));
     const result = await publicApi("rpc/public_create_order", {
       method: "POST",
       body: {
         p_plan_slug: plan.slug,
-        p_customer_name: String(fd.get("customer_name")).trim(),
-        p_customer_email: String(fd.get("customer_email")).trim().toLowerCase(),
+        p_customer_name: name,
+        p_customer_email: email,
         p_customer_phone: strOrNull(fd.get("customer_phone")),
         p_coupon_code: strOrNull(String(fd.get("coupon_code") || "").toUpperCase()),
       },
     });
-    showOrderCreated(plan, result);
+    showOrderCreated(plan, result, account);
   });
 }
 
-function showOrderCreated(plan, result) {
+function showOrderCreated(plan, result, account) {
   const r = result && typeof result === "object" ? result : {};
   const orderId = r.order_id || r.id || "";
   const total = r.total_cents ?? r.total ?? plan.price_cents;
@@ -429,6 +465,7 @@ function showOrderCreated(plan, result) {
     <div class="mini-row"><span class="muted">Subtotal</span><span>${esc(money(r.subtotal_cents ?? plan.price_cents))}</span></div>
     ${discount ? `<div class="mini-row"><span class="muted">Desconto do cupom</span><span>− ${esc(money(discount))}</span></div>` : ""}
     <div class="mini-row"><span class="muted">Total a pagar no Pix</span><strong>${esc(money(total))}</strong></div>
+    ${account ? `<div class="mini-row"><span class="muted">Seu login</span><span>${esc(account.message)}</span></div>` : ""}
     <div class="alert alert-warn" style="margin-top:16px">
       <strong>Pagamento Pix manual.</strong>
       <p>Este site não mostra chave Pix nem QR Code. Faça o pagamento combinando com o
