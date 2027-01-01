@@ -147,9 +147,12 @@
   var orb=$("orb"), chat=$("chat");
 
   // ---------- Voz: só feminina em português, nunca inglês ----------
-  var FEMALE = ["maria","francisca","luciana","thalita","camila","vitoria","vitória","juliana",
-    "andrea","fernanda","google português","google portugues","female","feminina","zira","helena","ines","inês","joana","catarina"];
-  var MALE = ["daniel","antonio","antônio","ricardo","felipe","male","masculina","david","jorge","paulo","carlos","joao","joão","andre","andré"];
+  // Prioriza vozes neurais/naturais (Google, Microsoft Online Natural, Apple
+  // aprimorada), que soam bem menos robô que as vozes antigas do aparelho.
+  var FEMALE = ["francisca","maria","luciana","thalita","camila","vitoria","vitória","juliana",
+    "andrea","fernanda","google português","google portugues","female","feminina","helena","ines","inês","joana","catarina","leticia","letícia","brenda","elza","yara"];
+  var MALE = ["daniel","antonio","antônio","ricardo","felipe","male","masculina","david","jorge","paulo","carlos","joao","joão","andre","andré","fabio","fábio","humberto","julio","júlio"];
+  var NATURAL = ["natural","neural","online","premium","enhanced","aprimorada","wavenet","studio","google","microsoft"];
 
   function pickVoice(){
     if(!("speechSynthesis" in window)) return null;
@@ -158,14 +161,19 @@
     if(!pt.length) return null;
     function score(v){
       var n=(v.name||"").toLowerCase(), s=0;
-      if(/^pt[-_]br/i.test(v.lang)) s+=40; else s+=10;
-      FEMALE.forEach(function(f){ if(n.indexOf(f)>=0) s+=30; });
-      MALE.forEach(function(m){ if(n.indexOf(m)>=0) s-=60; });
+      if(/^pt[-_]br/i.test(v.lang)) s+=50; else s+=5;
+      FEMALE.forEach(function(f){ if(n.indexOf(f)>=0) s+=40; });
+      MALE.forEach(function(m){ if(n.indexOf(m)>=0) s-=90; });
+      NATURAL.forEach(function(w){ if(n.indexOf(w)>=0) s+=25; });
+      if(/francisca.*natural|natural.*francisca/.test(n)) s+=60;
+      if(n.indexOf("google português")>=0 || n.indexOf("google portugues")>=0) s+=55;
+      if(/luciana.*(enhanced|premium|aprimorada)/.test(n)) s+=45;
+      if(v.localService===false) s+=20; // voz online costuma ser neural, menos robô
+      if(/compact|espeak|festival|robot/.test(n)) s-=40;
       if(v.default) s+=2;
       return s;
     }
     pt.sort(function(a,b){ return score(b)-score(a); });
-    // Se a melhor opção for claramente masculina, não usa.
     var best=pt[0], bn=(best.name||"").toLowerCase();
     var isMale = MALE.some(function(m){ return bn.indexOf(m)>=0; });
     var isFemale = FEMALE.some(function(f){ return bn.indexOf(f)>=0; });
@@ -191,26 +199,57 @@
     refreshVoice();
     setTimeout(refreshVoice, 400);
     setTimeout(refreshVoice, 1200);
+    setTimeout(refreshVoice, 3000);
   }else{
     refreshVoice();
   }
 
+  // Fala frase por frase, com pausa natural entre elas: soa menos robô
+  // que ler um textão de uma vez. Tom e velocidade naturais, sem forçar.
+  var speakToken = 0;
   function speak(text){
     if(!soundOn) return;
     if(!("speechSynthesis" in window)) return;
     if(!chosenVoice) refreshVoice();
     if(!chosenVoice) return; // nunca fala em inglês
+    var clean = String(text||"")
+      .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"")
+      .replace(/\s+/g," ").trim();
+    if(!clean) return;
+    var parts = clean.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || [clean];
+    parts = parts.map(function(p){ return p.trim(); }).filter(Boolean);
+    // Frase muito longa quebra na vírgula, pra respirar igual gente.
+    var chunks=[];
+    parts.forEach(function(p){
+      if(p.length<=90){ chunks.push(p); return; }
+      var bits=p.split(/,\s+/), cur="";
+      bits.forEach(function(b){
+        if((cur+" "+b).length>80 && cur){ chunks.push(cur+","); cur=b; }
+        else cur = cur ? cur+", "+b : b;
+      });
+      if(cur) chunks.push(cur);
+    });
+    var token = ++speakToken;
     try{
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.voice = chosenVoice;
-      u.lang = chosenVoice.lang || "pt-BR";
-      u.rate = 1.0;
-      u.pitch = 1.08;
-      u.onstart = function(){ orb.classList.add("talking"); };
-      u.onend = u.onerror = function(){ orb.classList.remove("talking"); };
-      speechSynthesis.speak(u);
-    }catch(e){}
+      orb.classList.add("talking");
+      var idx = 0;
+      var speakNext = function(){
+        if(token!==speakToken || !soundOn){ orb.classList.remove("talking"); return; }
+        if(idx>=chunks.length){ orb.classList.remove("talking"); return; }
+        var u = new SpeechSynthesisUtterance(chunks[idx++]);
+        u.voice = chosenVoice;
+        u.lang = "pt-BR";
+        u.rate = 0.97;
+        u.pitch = 1.02;
+        u.volume = 1;
+        // Pausinha entre frases, igual conversa de verdade.
+        u.onend = function(){ setTimeout(speakNext, 220); };
+        u.onerror = function(){ setTimeout(speakNext, 120); };
+        speechSynthesis.speak(u);
+      };
+      speakNext();
+    }catch(e){ orb.classList.remove("talking"); }
   }
 
   // ---------- Conversa ----------
