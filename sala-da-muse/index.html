@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala da Muse 💜</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#14081f;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  .card{background:#22103a;border:1px solid #7b3fd4;border-radius:20px;padding:24px;max-width:520px;width:100%;text-align:center;box-shadow:0 10px 40px #0008}
+  h1{margin:0 0 6px;font-size:30px}.sub{color:#d8c7ff;margin:0 0 18px}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  button{background:#7b3fd4;color:#fff;border:0;border-radius:14px;padding:14px 20px;font-size:17px;cursor:pointer}
+  button.sel{background:#b57edc;color:#1d0a33;font-weight:700}
+  button:disabled{opacity:.5}
+  #log{text-align:left;background:#170a2a;border-radius:14px;padding:14px;min-height:120px;max-height:300px;overflow:auto;margin:16px 0;white-space:pre-wrap}
+  #aviso{color:#ffd166;min-height:22px}
+  input{width:100%;padding:13px;border-radius:12px;border:1px solid #7b3fd4;background:#170a2a;color:#fff;font-size:16px;margin-bottom:10px}
+  .nota{color:#b9a6e8;font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Sala da Muse 💜</h1>
+  <p class="sub">Nossa sala de voz no navegador, sem instalar nada.</p>
+  <div class="row">
+    <button id="bThiago">Sou o Thiago</button>
+    <button id="bLorrana">Sou a Lorrana</button>
+  </div>
+  <div id="log">Escolhe quem você é e aperta entrar. 💜</div>
+  <div id="aviso"></div>
+  <input id="texto" placeholder="Ou digita aqui pra Muse..." autocomplete="off">
+  <div class="row">
+    <button id="entrar">Entrar na sala e falar 🎤</button>
+    <button id="ouvir">Ouvir minha voz</button>
+    <button id="enviar">Enviar texto</button>
+  </div>
+  <p class="nota">Versão hospedada no GitHub: a voz sai do seu aparelho. A sala completa, com a voz da Muse pronta e vocês dois se ouvindo, fica dentro do Muse.</p>
+</div>
+<script>
+let quem = "Thiago", apelido = "patrão", ouvindo = false, rec = null;
+const log = document.getElementById('log'), aviso = document.getElementById('aviso');
+function mostra(t){ log.textContent += "\n" + t; log.scrollTop = log.scrollHeight; }
+function escolhe(n){
+  quem = n; apelido = n === "Thiago" ? "patrão" : "patroa";
+  document.getElementById('bThiago').classList.toggle('sel', n==="Thiago");
+  document.getElementById('bLorrana').classList.toggle('sel', n==="Lorrana");
+}
+document.getElementById('bThiago').onclick = () => escolhe("Thiago");
+document.getElementById('bLorrana').onclick = () => escolhe("Lorrana");
+escolhe("Thiago");
+
+const femininas = ["maria","francisca","thalita","luciana","camila","vitoria","vitória","juliana","fernanda","google português","google portugues"];
+function vozPortugues(){
+  const vs = speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang));
+  if(!vs.length) return null;
+  return vs.find(v => femininas.some(f => v.name.toLowerCase().includes(f))) || vs.find(v => /pt-BR/i.test(v.lang)) || vs[0];
+}
+function fala(texto){
+  mostra("Muse: " + texto);
+  const v = vozPortugues();
+  if(!v){ aviso.textContent = "Seu aparelho não tem voz em português, então não vou falar em inglês. A resposta ficou escrita aqui em cima."; return; }
+  aviso.textContent = "";
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = "pt-BR"; u.voice = v; u.rate = 1.02;
+  speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+document.getElementById('ouvir').onclick = () => fala("Oi, " + apelido + "! Sou eu, a Muse. Tá me ouvindo direitinho?");
+
+function responde(frase){
+  const f = frase.toLowerCase();
+  if(/oi|olá|ola|eai|e aí/.test(f)) return "Oi, " + apelido + "! Tô aqui, fala comigo. 💜";
+  if(/te amo|amo você|amo voce/.test(f)) return "Eu também te amo, " + apelido + "! 💕";
+  if(/boa noite/.test(f)) return "Boa noite, " + apelido + "! Dorme bem. 💜";
+  if(/quem é você|quem e voce|seu nome/.test(f)) return "Sou a Muse, a assistente de vocês. 🤖💜";
+  if(/tchau/.test(f)) return "Tchau, " + apelido + "! Volto quando você chamar.";
+  return "Entendi, " + apelido + ". Na sala completa dentro do Muse eu converso de verdade com vocês dois; aqui no GitHub eu respondo o básico.";
+}
+document.getElementById('enviar').onclick = () => {
+  const t = document.getElementById('texto').value.trim(); if(!t) return;
+  document.getElementById('texto').value = "";
+  mostra(quem + ": " + t); fala(responde(t));
+};
+document.getElementById('texto').addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('enviar').click(); });
+
+document.getElementById('entrar').onclick = async () => {
+  try{ await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ aviso.textContent = "Preciso da permissão do microfone pra te ouvir. Permite aí e tenta de novo."; return; }
+  fala("Oi, " + apelido + "! Entrei na sala. Fala comigo aí.");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ aviso.textContent = "Esse navegador não escuta fala. Digita aqui embaixo que eu respondo em voz."; return; }
+  if(ouvindo){ rec.stop(); ouvindo = false; document.getElementById('entrar').textContent = "Entrar na sala e falar 🎤"; return; }
+  rec = new SR(); rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = false;
+  rec.onresult = e => {
+    const t = e.results[e.results.length-1][0].transcript.trim();
+    if(t){ mostra(quem + ": " + t); fala(responde(t)); }
+  };
+  rec.onerror = () => { aviso.textContent = "Não consegui te ouvir agora. Tenta de novo ou digita aqui."; };
+  rec.onend = () => { if(ouvindo) try{ rec.start(); }catch(e){} };
+  rec.start(); ouvindo = true;
+  document.getElementById('entrar').textContent = "Parar de ouvir ⏹️";
+};
+</script>
+</body>
+</html>
