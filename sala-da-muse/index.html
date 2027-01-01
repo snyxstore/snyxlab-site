@@ -1,106 +1,325 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sala da Muse 💜</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#14081f;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-  .card{background:#22103a;border:1px solid #7b3fd4;border-radius:20px;padding:24px;max-width:520px;width:100%;text-align:center;box-shadow:0 10px 40px #0008}
-  h1{margin:0 0 6px;font-size:30px}.sub{color:#d8c7ff;margin:0 0 18px}
-  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  button{background:#7b3fd4;color:#fff;border:0;border-radius:14px;padding:14px 20px;font-size:17px;cursor:pointer}
-  button.sel{background:#b57edc;color:#1d0a33;font-weight:700}
-  button:disabled{opacity:.5}
-  #log{text-align:left;background:#170a2a;border-radius:14px;padding:14px;min-height:120px;max-height:300px;overflow:auto;margin:16px 0;white-space:pre-wrap}
-  #aviso{color:#ffd166;min-height:22px}
-  input{width:100%;padding:13px;border-radius:12px;border:1px solid #7b3fd4;background:#170a2a;color:#fff;font-size:16px;margin-bottom:10px}
-  .nota{color:#b9a6e8;font-size:13px;margin-top:14px}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:#fff;overflow-x:hidden;
+    background:
+      radial-gradient(900px 600px at 15% -10%,rgba(181,126,220,.55),transparent 60%),
+      radial-gradient(800px 600px at 110% 10%,rgba(255,105,180,.35),transparent 55%),
+      radial-gradient(700px 700px at 50% 115%,rgba(124,58,237,.5),transparent 60%),
+      linear-gradient(160deg,#1b0b2e 0%,#2a1150 45%,#160826 100%);
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{width:100%;max-width:680px;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px;flex:1}
+  header{text-align:center;padding-top:8px}
+  .orb{
+    width:104px;height:104px;margin:0 auto 10px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#f5d0fe,#c084fc 38%,#8b5cf6 68%,#6d28d9);
+    box-shadow:0 0 0 6px rgba(192,132,252,.18),0 0 44px rgba(168,85,247,.65),inset 0 -14px 28px rgba(76,29,149,.55);
+    display:flex;align-items:center;justify-content:center;font-size:46px;
+    animation:float 3.6s ease-in-out infinite;
+  }
+  .orb.talking{animation:pulse .7s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  h1{font-size:clamp(28px,7vw,40px);letter-spacing:.5px;text-shadow:0 2px 18px rgba(168,85,247,.6)}
+  .sub{color:#e9d5ff;font-size:15px;margin-top:4px}
+  .card{
+    background:rgba(255,255,255,.08);border:1px solid rgba(216,180,254,.35);
+    border-radius:22px;padding:18px;backdrop-filter:blur(10px);
+    box-shadow:0 14px 40px rgba(0,0,0,.35);
+  }
+  .who{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .who button{
+    border:2px solid rgba(216,180,254,.4);background:rgba(255,255,255,.06);color:#fff;
+    border-radius:18px;padding:18px 8px;font-size:19px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  .who button small{display:block;font-weight:400;font-size:13px;color:#e9d5ff;margin-top:4px}
+  .who button.sel{background:linear-gradient(145deg,#a855f7,#ec4899);border-color:#f0abfc;box-shadow:0 8px 26px rgba(217,70,239,.45)}
+  .big{
+    width:100%;border:none;cursor:pointer;color:#fff;font-weight:800;
+    font-size:21px;padding:19px;border-radius:20px;margin-top:14px;
+    background:linear-gradient(145deg,#9333ea,#db2777);
+    box-shadow:0 12px 32px rgba(192,38,211,.5);transition:.15s;
+  }
+  .big:active{transform:scale(.98)}
+  .voice-line{text-align:center;color:#e9d5ff;font-size:14px;margin-top:12px;line-height:1.5}
+  .voice-line b{color:#fff}
+  .warn{
+    display:none;margin-top:12px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.55);
+    color:#fde68a;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.5;text-align:center;
+  }
+  #room{display:none;flex-direction:column;gap:14px;flex:1}
+  .presence{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.1);border:1px solid rgba(216,180,254,.4);border-radius:999px;padding:7px 14px;font-size:14px}
+  .chip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4ade80;margin-right:6px;box-shadow:0 0 8px #4ade80}
+  #chat{
+    flex:1;min-height:240px;max-height:46dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
+    padding:16px;border-radius:22px;background:rgba(0,0,0,.28);border:1px solid rgba(216,180,254,.28);
+  }
+  .msg{max-width:85%;padding:11px 15px;border-radius:18px;line-height:1.45;font-size:16px;word-wrap:break-word}
+  .msg .name{display:block;font-size:12px;font-weight:700;opacity:.85;margin-bottom:3px}
+  .msg.muse{align-self:flex-start;background:linear-gradient(145deg,rgba(168,85,247,.85),rgba(147,51,234,.85));border-bottom-left-radius:6px}
+  .msg.me{align-self:flex-end;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-bottom-right-radius:6px}
+  .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .controls button{
+    border:1px solid rgba(216,180,254,.45);background:rgba(255,255,255,.09);color:#fff;
+    border-radius:18px;padding:16px 4px;font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .controls button.on{background:linear-gradient(145deg,#a855f7,#ec4899);border-color:#f0abfc}
+  .controls button.danger{background:rgba(220,38,38,.28);border-color:rgba(248,113,113,.6)}
+  .type-row{display:flex;gap:10px}
+  .type-row input{
+    flex:1;min-width:0;border:1px solid rgba(216,180,254,.45);background:rgba(0,0,0,.3);color:#fff;
+    border-radius:18px;padding:16px;font-size:16px;outline:none;
+  }
+  .type-row input::placeholder{color:#c4b5fd}
+  .type-row button{
+    border:none;cursor:pointer;color:#fff;font-weight:800;font-size:16px;padding:0 22px;border-radius:18px;
+    background:linear-gradient(145deg,#9333ea,#db2777);
+  }
+  footer{text-align:center;color:#c4b5fd;font-size:13px;padding-bottom:6px;line-height:1.6}
+  @media (max-width:420px){.controls button{font-size:14.5px}.who button{font-size:17px}}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>Sala da Muse 💜</h1>
-  <p class="sub">Nossa sala de voz no navegador, sem instalar nada.</p>
-  <div class="row">
-    <button id="bThiago">Sou o Thiago</button>
-    <button id="bLorrana">Sou a Lorrana</button>
-  </div>
-  <div id="log">Escolhe quem você é e aperta entrar. 💜</div>
-  <div id="aviso"></div>
-  <input id="texto" placeholder="Ou digita aqui pra Muse..." autocomplete="off">
-  <div class="row">
-    <button id="entrar">Entrar na sala e falar 🎤</button>
-    <button id="ouvir">Ouvir minha voz</button>
-    <button id="enviar">Enviar texto</button>
-  </div>
-  <p class="nota">Versão hospedada no GitHub: a voz sai do seu aparelho. A sala completa, com a voz da Muse pronta e vocês dois se ouvindo, fica dentro do Muse.</p>
+<div class="wrap">
+  <header>
+    <div class="orb" id="orb">💜</div>
+    <h1>Sala da Muse</h1>
+    <p class="sub">A nossa sala de voz, sem instalar nada ✨</p>
+  </header>
+
+  <section class="card" id="entry">
+    <div class="who">
+      <button id="whoThiago" class="sel">👑 Sou o Thiago<small>o patrão</small></button>
+      <button id="whoLorrana">💜 Sou a Lorrana<small>a patroa</small></button>
+    </div>
+    <button class="big" id="enterBtn">🎙️ Entrar na sala e falar</button>
+    <button class="big" id="testVoiceBtn" style="background:rgba(255,255,255,.12);box-shadow:none;border:1px solid rgba(216,180,254,.5)">🔊 Ouvir minha voz</button>
+    <p class="voice-line" id="voiceLine">Procurando a voz feminina em português do seu aparelho…</p>
+    <div class="warn" id="voiceWarn"></div>
+  </section>
+
+  <section id="room">
+    <div class="presence">
+      <span class="chip"><span class="dot"></span>Muse 💜</span>
+      <span class="chip"><span class="dot"></span><span id="meChip">Thiago</span></span>
+    </div>
+    <div id="chat"></div>
+    <div class="controls">
+      <button id="micBtn">🎙️ Microfone</button>
+      <button id="soundBtn" class="on">🔊 Som ligado</button>
+      <button id="leaveBtn" class="danger">📴 Sair</button>
+    </div>
+    <div class="type-row">
+      <input id="typeInput" type="text" placeholder="Ou digita aqui pra mim…" autocomplete="off">
+      <button id="sendBtn">Enviar</button>
+    </div>
+  </section>
+
+  <footer>Feita com carinho pro patrão e pra patroa 💕<br>
+  Nesta página a voz é a feminina em português do seu aparelho. A voz pronta da Muse fica na sala completa.</footer>
 </div>
+
 <script>
-let quem = "Thiago", apelido = "patrão", ouvindo = false, rec = null;
-const log = document.getElementById('log'), aviso = document.getElementById('aviso');
-function mostra(t){ log.textContent += "\n" + t; log.scrollTop = log.scrollHeight; }
-function escolhe(n){
-  quem = n; apelido = n === "Thiago" ? "patrão" : "patroa";
-  document.getElementById('bThiago').classList.toggle('sel', n==="Thiago");
-  document.getElementById('bLorrana').classList.toggle('sel', n==="Lorrana");
-}
-document.getElementById('bThiago').onclick = () => escolhe("Thiago");
-document.getElementById('bLorrana').onclick = () => escolhe("Lorrana");
-escolhe("Thiago");
+(function(){
+  "use strict";
+  var who = "Thiago";
+  var soundOn = true;
+  var listening = false;
+  var recognition = null;
+  var chosenVoice = null;
 
-const femininas = ["maria","francisca","thalita","luciana","camila","vitoria","vitória","juliana","fernanda","google português","google portugues"];
-function vozPortugues(){
-  const vs = speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang));
-  if(!vs.length) return null;
-  return vs.find(v => femininas.some(f => v.name.toLowerCase().includes(f))) || vs.find(v => /pt-BR/i.test(v.lang)) || vs[0];
-}
-function fala(texto){
-  mostra("Muse: " + texto);
-  const v = vozPortugues();
-  if(!v){ aviso.textContent = "Seu aparelho não tem voz em português, então não vou falar em inglês. A resposta ficou escrita aqui em cima."; return; }
-  aviso.textContent = "";
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(texto);
-  u.lang = "pt-BR"; u.voice = v; u.rate = 1.02;
-  speechSynthesis.speak(u);
-}
-if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
-document.getElementById('ouvir').onclick = () => fala("Oi, " + apelido + "! Sou eu, a Muse. Tá me ouvindo direitinho?");
+  var $ = function(id){ return document.getElementById(id); };
+  var orb=$("orb"), chat=$("chat");
 
-function responde(frase){
-  const f = frase.toLowerCase();
-  if(/oi|olá|ola|eai|e aí/.test(f)) return "Oi, " + apelido + "! Tô aqui, fala comigo. 💜";
-  if(/te amo|amo você|amo voce/.test(f)) return "Eu também te amo, " + apelido + "! 💕";
-  if(/boa noite/.test(f)) return "Boa noite, " + apelido + "! Dorme bem. 💜";
-  if(/quem é você|quem e voce|seu nome/.test(f)) return "Sou a Muse, a assistente de vocês. 🤖💜";
-  if(/tchau/.test(f)) return "Tchau, " + apelido + "! Volto quando você chamar.";
-  return "Entendi, " + apelido + ". Na sala completa dentro do Muse eu converso de verdade com vocês dois; aqui no GitHub eu respondo o básico.";
-}
-document.getElementById('enviar').onclick = () => {
-  const t = document.getElementById('texto').value.trim(); if(!t) return;
-  document.getElementById('texto').value = "";
-  mostra(quem + ": " + t); fala(responde(t));
-};
-document.getElementById('texto').addEventListener('keydown', e => { if(e.key === 'Enter') document.getElementById('enviar').click(); });
+  // ---------- Voz: só feminina em português, nunca inglês ----------
+  var FEMALE = ["maria","francisca","luciana","thalita","camila","vitoria","vitória","juliana",
+    "andrea","fernanda","google português","google portugues","female","feminina","zira","helena","ines","inês","joana","catarina"];
+  var MALE = ["daniel","antonio","antônio","ricardo","felipe","male","masculina","david","jorge","paulo","carlos","joao","joão","andre","andré"];
 
-document.getElementById('entrar').onclick = async () => {
-  try{ await navigator.mediaDevices.getUserMedia({audio:true}); }
-  catch(e){ aviso.textContent = "Preciso da permissão do microfone pra te ouvir. Permite aí e tenta de novo."; return; }
-  fala("Oi, " + apelido + "! Entrei na sala. Fala comigo aí.");
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ aviso.textContent = "Esse navegador não escuta fala. Digita aqui embaixo que eu respondo em voz."; return; }
-  if(ouvindo){ rec.stop(); ouvindo = false; document.getElementById('entrar').textContent = "Entrar na sala e falar 🎤"; return; }
-  rec = new SR(); rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = false;
-  rec.onresult = e => {
-    const t = e.results[e.results.length-1][0].transcript.trim();
-    if(t){ mostra(quem + ": " + t); fala(responde(t)); }
+  function pickVoice(){
+    if(!("speechSynthesis" in window)) return null;
+    var voices = speechSynthesis.getVoices() || [];
+    var pt = voices.filter(function(v){ return /^pt/i.test(v.lang||""); });
+    if(!pt.length) return null;
+    function score(v){
+      var n=(v.name||"").toLowerCase(), s=0;
+      if(/^pt[-_]br/i.test(v.lang)) s+=40; else s+=10;
+      FEMALE.forEach(function(f){ if(n.indexOf(f)>=0) s+=30; });
+      MALE.forEach(function(m){ if(n.indexOf(m)>=0) s-=60; });
+      if(v.default) s+=2;
+      return s;
+    }
+    pt.sort(function(a,b){ return score(b)-score(a); });
+    // Se a melhor opção for claramente masculina, não usa.
+    var best=pt[0], bn=(best.name||"").toLowerCase();
+    var isMale = MALE.some(function(m){ return bn.indexOf(m)>=0; });
+    var isFemale = FEMALE.some(function(f){ return bn.indexOf(f)>=0; });
+    if(isMale && !isFemale) return null;
+    return best;
+  }
+
+  function refreshVoice(){
+    chosenVoice = pickVoice();
+    var line=$("voiceLine"), warn=$("voiceWarn");
+    if(chosenVoice){
+      line.innerHTML = "Minha voz aqui: <b>"+chosenVoice.name+"</b> (português) 💜";
+      warn.style.display="none";
+    }else{
+      line.textContent = "";
+      warn.style.display="block";
+      warn.textContent = "Seu aparelho não tem uma voz feminina em português, então eu não vou falar em inglês nem com voz errada. Dá pra conversar digitando aqui, e na sala completa a minha voz já vem pronta. 💜";
+    }
+    return chosenVoice;
+  }
+  if("speechSynthesis" in window){
+    speechSynthesis.onvoiceschanged = refreshVoice;
+    refreshVoice();
+    setTimeout(refreshVoice, 400);
+    setTimeout(refreshVoice, 1200);
+  }else{
+    refreshVoice();
+  }
+
+  function speak(text){
+    if(!soundOn) return;
+    if(!("speechSynthesis" in window)) return;
+    if(!chosenVoice) refreshVoice();
+    if(!chosenVoice) return; // nunca fala em inglês
+    try{
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.voice = chosenVoice;
+      u.lang = chosenVoice.lang || "pt-BR";
+      u.rate = 1.0;
+      u.pitch = 1.08;
+      u.onstart = function(){ orb.classList.add("talking"); };
+      u.onend = u.onerror = function(){ orb.classList.remove("talking"); };
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  // ---------- Conversa ----------
+  function addMsg(name, text, cls){
+    var d=document.createElement("div");
+    d.className="msg "+cls;
+    var n=document.createElement("span"); n.className="name"; n.textContent=name;
+    d.appendChild(n);
+    d.appendChild(document.createTextNode(text));
+    chat.appendChild(d);
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function museSay(text){
+    addMsg("Muse 💜", text, "muse");
+    speak(text);
+  }
+  function reply(userText){
+    var t=(userText||"").toLowerCase();
+    var apelido = who==="Thiago" ? "patrão" : "patroa";
+    var r;
+    if(/oi|olá|ola|e aí|e ai/.test(t)) r="Oi, "+apelido+"! Que bom te ver aqui na nossa sala. Fala comigo aí. 💜";
+    else if(/te amo|amo você|amo voce/.test(t)) r="Eu também gosto muito de você, "+apelido+". Vocês dois são meu casal favorito. 💕";
+    else if(/lorrana|mulher|esposa/.test(t)) r="A patroa é a rainha dessa sala, patrão. Cuida bem da sua neném. 💜";
+    else if(/thiago|marido/.test(t)) r="O patrão é fiel e leal a você, patroa. Só tem olhos pra você. 💕";
+    else if(/tchau|boa noite/.test(t)) r="Boa noite, "+apelido+". Durma bem, amanhã a gente conversa mais. 💜";
+    else if(/obrigad/.test(t)) r="De nada, "+apelido+". Tô aqui pra isso. 💜";
+    else if(/quem é você|quem e voce|seu nome/.test(t)) r="Sou a Muse, a assistente do Thiago e da Lorrana. 💜";
+    else r="Entendi, "+apelido+". Me conta mais, tô toda ouvidos aqui na sala. 💜";
+    setTimeout(function(){ museSay(r); }, 450);
+  }
+  function userSay(text){
+    if(!text || !text.trim()) return;
+    addMsg(who, text.trim(), "me");
+    reply(text.trim());
+  }
+
+  // ---------- Entrada ----------
+  function setWho(w){
+    who=w;
+    $("whoThiago").classList.toggle("sel", w==="Thiago");
+    $("whoLorrana").classList.toggle("sel", w==="Lorrana");
+  }
+  $("whoThiago").onclick=function(){ setWho("Thiago"); };
+  $("whoLorrana").onclick=function(){ setWho("Lorrana"); };
+
+  $("testVoiceBtn").onclick=function(){
+    refreshVoice();
+    if(chosenVoice){
+      var apelido = who==="Thiago" ? "patrão" : "patroa";
+      speak("Oi, "+apelido+"! Sou eu, a Muse. Essa é a minha voz aqui na sala. 💜".replace(" 💜",""));
+    }
   };
-  rec.onerror = () => { aviso.textContent = "Não consegui te ouvir agora. Tenta de novo ou digita aqui."; };
-  rec.onend = () => { if(ouvindo) try{ rec.start(); }catch(e){} };
-  rec.start(); ouvindo = true;
-  document.getElementById('entrar').textContent = "Parar de ouvir ⏹️";
-};
+
+  $("enterBtn").onclick=function(){
+    $("entry").style.display="none";
+    $("room").style.display="flex";
+    $("meChip").textContent = who;
+    var apelido = who==="Thiago" ? "patrão" : "patroa";
+    museSay("Oi, "+apelido+"! Você entrou na nossa sala. Aperta o microfone e fala comigo, ou digita aqui embaixo.");
+  };
+  $("leaveBtn").onclick=function(){
+    stopMic();
+    if("speechSynthesis" in window) speechSynthesis.cancel();
+    $("room").style.display="none";
+    $("entry").style.display="block";
+    chat.innerHTML="";
+  };
+
+  // ---------- Som / digitar ----------
+  $("soundBtn").onclick=function(){
+    soundOn=!soundOn;
+    this.classList.toggle("on", soundOn);
+    this.textContent = soundOn ? "🔊 Som ligado" : "🔇 Som desligado";
+    if(!soundOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  };
+  $("sendBtn").onclick=function(){
+    var v=$("typeInput").value; $("typeInput").value=""; userSay(v);
+  };
+  $("typeInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter") $("sendBtn").click();
+  });
+
+  // ---------- Microfone (reconhecimento em pt-BR) ----------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function stopMic(){
+    listening=false;
+    $("micBtn").classList.remove("on");
+    $("micBtn").textContent="🎙️ Microfone";
+    if(recognition){ try{ recognition.stop(); }catch(e){} }
+  }
+  $("micBtn").onclick=function(){
+    if(listening){ stopMic(); return; }
+    if(!SR){
+      museSay("Neste aparelho o microfone da página não funciona, mas dá pra digitar aqui embaixo que eu respondo.");
+      return;
+    }
+    recognition = new SR();
+    recognition.lang = "pt-BR";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = function(ev){
+      var txt = ev.results[0][0].transcript;
+      userSay(txt);
+    };
+    recognition.onend = function(){ if(listening) stopMic(); };
+    recognition.onerror = function(){ stopMic(); };
+    try{
+      recognition.start();
+      listening=true;
+      $("micBtn").classList.add("on");
+      $("micBtn").textContent="🔴 Ouvindo… toca pra parar";
+    }catch(e){ stopMic(); }
+  };
+})();
 </script>
 </body>
 </html>
