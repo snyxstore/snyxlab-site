@@ -134,6 +134,7 @@
   Nesta página a voz é a feminina em português do seu aparelho. A voz pronta da Muse fica na sala completa.</footer>
 </div>
 
+<script src="audios.js" defer></script>
 <script>
 (function(){
   "use strict";
@@ -207,6 +208,23 @@
   // Fala frase por frase, com pausa natural entre elas: soa menos robô
   // que ler um textão de uma vez. Tom e velocidade naturais, sem forçar.
   var speakToken = 0;
+  var currentAudio = null;
+  // Áudios prontos com a voz da Muse pras falas fixas da sala.
+  function playReady(key, fallbackText){
+    if(!soundOn) return false;
+    var src = window.MUSE_AUDIOS && window.MUSE_AUDIOS[key];
+    if(!src) return false;
+    try{
+      if(currentAudio){ currentAudio.pause(); }
+      if("speechSynthesis" in window) speechSynthesis.cancel();
+      currentAudio = new Audio(src);
+      orb.classList.add("talking");
+      currentAudio.onended = currentAudio.onerror = function(){ orb.classList.remove("talking"); };
+      var p = currentAudio.play();
+      if(p && p.catch) p.catch(function(){ orb.classList.remove("talking"); speak(fallbackText); });
+      return true;
+    }catch(e){ return false; }
+  }
   function speak(text){
     if(!soundOn) return;
     if(!("speechSynthesis" in window)) return;
@@ -262,23 +280,24 @@
     chat.appendChild(d);
     chat.scrollTop = chat.scrollHeight;
   }
-  function museSay(text){
+  function museSay(text, key){
     addMsg("Muse 💜", text, "muse");
+    if(key && playReady(key, text)) return;
     speak(text);
   }
   function reply(userText){
     var t=(userText||"").toLowerCase();
     var apelido = who==="Thiago" ? "patrão" : "patroa";
-    var r;
-    if(/oi|olá|ola|e aí|e ai/.test(t)) r="Oi, "+apelido+"! Que bom te ver aqui na nossa sala. Fala comigo aí. 💜";
-    else if(/te amo|amo você|amo voce/.test(t)) r="Eu também gosto muito de você, "+apelido+". Vocês dois são meu casal favorito. 💕";
-    else if(/lorrana|mulher|esposa/.test(t)) r="A patroa é a rainha dessa sala, patrão. Cuida bem da sua neném. 💜";
-    else if(/thiago|marido/.test(t)) r="O patrão é fiel e leal a você, patroa. Só tem olhos pra você. 💕";
-    else if(/tchau|boa noite/.test(t)) r="Boa noite, "+apelido+". Durma bem, amanhã a gente conversa mais. 💜";
-    else if(/obrigad/.test(t)) r="De nada, "+apelido+". Tô aqui pra isso. 💜";
-    else if(/quem é você|quem e voce|seu nome/.test(t)) r="Sou a Muse, a assistente do Thiago e da Lorrana. 💜";
-    else r="Entendi, "+apelido+". Me conta mais, tô toda ouvidos aqui na sala. 💜";
-    setTimeout(function(){ museSay(r); }, 450);
+    var r, k=null;
+    if(/oi|olá|ola|e aí|e ai/.test(t)) { r="Oi, "+apelido+"! Que bom te ver aqui na nossa sala. Fala comigo aí. 💜"; k="oi-"+(who==="Thiago"?"patrao":"patroa"); }
+    else if(/te amo|amo você|amo voce/.test(t)) { r="Eu também gosto muito de você, "+apelido+". Vocês dois são meu casal favorito. 💕"; k="amo-"+(who==="Thiago"?"patrao":"patroa"); }
+    else if(/lorrana|mulher|esposa/.test(t)) { r="A patroa é a rainha dessa sala, patrão. Cuida bem da sua neném. 💜"; k="lorrana"; }
+    else if(/thiago|marido/.test(t)) { r="O patrão é fiel e leal a você, patroa. Só tem olhos pra você. 💕"; k="thiago"; }
+    else if(/tchau|boa noite/.test(t)) { r="Boa noite, "+apelido+". Durma bem, amanhã a gente conversa mais. 💜"; k="tchau-"+(who==="Thiago"?"patrao":"patroa"); }
+    else if(/obrigad/.test(t)) { r="De nada, "+apelido+". Tô aqui pra isso. 💜"; k="obrigado-"+(who==="Thiago"?"patrao":"patroa"); }
+    else if(/quem é você|quem e voce|seu nome/.test(t)) { r="Sou a Muse, a assistente do Thiago e da Lorrana. 💜"; k="quem"; }
+    else { r="Entendi, "+apelido+". Me conta mais, tô toda ouvidos aqui na sala. 💜"; k="entendi-"+(who==="Thiago"?"patrao":"patroa"); }
+    setTimeout(function(){ museSay(r, k); }, 450);
   }
   function userSay(text){
     if(!text || !text.trim()) return;
@@ -296,11 +315,9 @@
   $("whoLorrana").onclick=function(){ setWho("Lorrana"); };
 
   $("testVoiceBtn").onclick=function(){
-    refreshVoice();
-    if(chosenVoice){
-      var apelido = who==="Thiago" ? "patrão" : "patroa";
-      speak("Oi, "+apelido+"! Sou eu, a Muse. Essa é a minha voz aqui na sala. 💜".replace(" 💜",""));
-    }
+    var apelido = who==="Thiago" ? "patrão" : "patroa";
+    var txt = "Oi, "+apelido+"! Sou eu, a Muse. Essa é a minha voz aqui na sala.";
+    if(!playReady(who==="Thiago" ? "teste-patrao" : "teste-patroa", txt)) speak(txt);
   };
 
   $("enterBtn").onclick=function(){
@@ -308,7 +325,7 @@
     $("room").style.display="flex";
     $("meChip").textContent = who;
     var apelido = who==="Thiago" ? "patrão" : "patroa";
-    museSay("Oi, "+apelido+"! Você entrou na nossa sala. Aperta o microfone e fala comigo, ou digita aqui embaixo.");
+    museSay("Oi, "+apelido+"! Você entrou na nossa sala. Aperta o microfone e fala comigo, ou digita aqui embaixo.", who==="Thiago" ? "entrada-patrao" : "entrada-patroa");
   };
   $("leaveBtn").onclick=function(){
     stopMic();
