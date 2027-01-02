@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel dos Servidores — privado</title>
+<title>Painel dos Servidores — ao vivo</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#000;color:#f2eefc}
@@ -14,44 +14,27 @@
   .b1{background:#ff5f57}.b2{background:#febc2e}.b3{background:#28c840}
   .topo h1{font-size:18px;margin:0 6px}
   .selo{background:#241a40;border:1px solid #4a3678;color:#cdbcf5;border-radius:999px;padding:3px 12px;font-size:13px}
-  .selo .ok{color:#7ee2a0}
-  .grade{display:grid;grid-template-columns:280px 1fr 260px;gap:0;min-height:560px}
-  .col{padding:16px}
-  .col+.col{border-left:1px solid #2c2149}
-  h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#b9aede;margin:14px 0 8px}
+  .ok{color:#7ee2a0}.warn{color:#ffb3b3}.amber{color:#fcd34d}
+  .pulso{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7ee2a0;margin-right:6px;animation:p 1.6s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(126,226,160,.5)}100%{box-shadow:0 0 0 9px rgba(126,226,160,0)}}
+  .grade{display:grid;grid-template-columns:300px 1fr 280px;min-height:520px}
+  .col{padding:16px}.col+.col{border-left:1px solid #2c2149}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#b9aede;margin:16px 0 8px}
   h2:first-child{margin-top:0}
-  .servidor{display:block;width:100%;text-align:left;background:#1e1538;border:1px solid #372a5e;color:#f2eefc;
-    border-radius:14px;padding:12px;margin:8px 0;cursor:pointer;font:inherit}
-  .servidor.ativo{border-color:#8b5cf6;background:#2a1c52}
-  .servidor b{display:block;font-size:15px}
-  .servidor small{color:#b9aede}
-  .ok{color:#7ee2a0}.warn{color:#ffb3b3}
-  .canal{padding:6px 8px;border-radius:8px;color:#d8cdf5}
-  .canal:hover{background:#1e1538}
-  .barras{display:flex;align-items:flex-end;gap:6px;height:72px;margin-top:8px}
-  .barra{flex:1;background:linear-gradient(180deg,#a78bfa,#6d28d9);border-radius:6px 6px 0 0;min-height:6px}
-  .msg{display:flex;gap:12px;padding:12px 8px;border-bottom:1px solid #241a40}
-  .avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
-    background:linear-gradient(135deg,#7c3aed,#db2777);font-weight:700}
-  .msg .nome{font-weight:700}
-  .msg .hora{color:#8f81b8;font-size:12px;margin-left:8px}
-  .msg p{margin:4px 0 0;color:#e6defc}
-  .tag{font-size:11px;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
-  .rec{background:#12351f;color:#7ee2a0}.env{background:#2a1c52;color:#cdbcf5}
-  .resumo-linha{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #241a40}
-  .resumo-linha span{color:#b9aede}
-  .embaixo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:16px;
-    border-top:1px solid #2c2149}
-  .card{background:#180f2e;border:1px solid #372a5e;border-radius:16px;padding:16px}
-  .card h2{margin-top:0}
-  .card p,.card small{color:#b9aede}
+  .servidor{background:#1e1538;border:1px solid #372a5e;border-radius:14px;padding:12px;margin:8px 0}
+  .servidor b{display:block;font-size:15px}.servidor small{color:#b9aede}
+  .linha{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #241a40}
+  .linha span{color:#b9aede}
+  .numero{font-size:34px;font-weight:800;line-height:1.1}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .card{background:#180f2e;border:1px solid #372a5e;border-radius:16px;padding:14px}
+  .card small{color:#b9aede;display:block;margin-top:4px}
+  .barras{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px}
+  .barra{flex:1;background:linear-gradient(180deg,#a78bfa,#6d28d9);border-radius:5px 5px 0 0;min-height:4px}
+  .embaixo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:16px;border-top:1px solid #2c2149}
+  .embaixo p{color:#b9aede}
   footer{padding:0 18px 18px;color:#8f81b8;font-size:13px}
-  @media(max-width:900px){
-    .grade{grid-template-columns:1fr}
-    .col+.col{border-left:0;border-top:1px solid #2c2149}
-    .servidores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .servidor{margin:0}
-  }
+  @media(max-width:900px){.grade{grid-template-columns:1fr}.col+.col{border-left:0;border-top:1px solid #2c2149}}
 </style>
 </head>
 <body>
@@ -59,111 +42,129 @@
   <div class="topo">
     <span class="bolinha b1"></span><span class="bolinha b2"></span><span class="bolinha b3"></span>
     <h1>Painel dos Servidores</h1>
-    <span class="selo"><span class="ok">●</span> bot online · ao vivo</span>
-    <span class="selo">Privado — só o dono</span>
+    <span class="selo" id="selo-bot"><span class="pulso"></span>conectando no bot…</span>
+    <span class="selo">atualiza sozinho a cada 5s</span>
+    <span class="selo" id="relogio">--:--:--</span>
   </div>
 
   <div class="grade">
     <aside class="col">
-      <h2>Servidores</h2>
-      <div class="servidores">
-        <button class="servidor ativo" data-filtro="todos"><b>Todos</b><small>os dois juntos</small></button>
-        <button class="servidor" data-filtro="a"><b>Servidor de exemplo A</b><small><span class="ok">●</span> bot conectado</small></button>
-        <button class="servidor" data-filtro="b"><b>Servidor de exemplo B</b><small><span class="ok">●</span> bot conectado</small></button>
-        <button class="servidor" data-filtro="privados"><b>Privados</b><small>conversas do bot</small></button>
-      </div>
-
-      <h2>Canais</h2>
-      <div class="canal"># geral</div>
-      <div class="canal"># comandos</div>
-      <div class="canal"># boas-vindas</div>
-
-      <h2>Movimentação por hora</h2>
-      <div class="barras" aria-hidden="true">
-        <div class="barra" style="height:30%"></div><div class="barra" style="height:55%"></div>
-        <div class="barra" style="height:40%"></div><div class="barra" style="height:80%"></div>
-        <div class="barra" style="height:65%"></div><div class="barra" style="height:100%"></div>
-        <div class="barra" style="height:75%"></div><div class="barra" style="height:50%"></div>
-      </div>
+      <h2>Servidores (ao vivo)</h2>
+      <div id="servidores"><p style="color:#b9aede">Buscando…</p></div>
+      <h2>Movimentação nesta página</h2>
+      <div class="barras" id="grafico" aria-hidden="true"></div>
+      <small style="color:#8f81b8">mensagens novas a cada leitura de 5s</small>
     </aside>
 
     <main class="col">
-      <h2 id="titulo-feed">Mensagens · Todos</h2>
-      <div id="feed">
-        <article class="msg" data-servidor="a">
-          <div class="avatar">E</div>
-          <div><span class="nome" style="color:#f9a8d4">Exemplo Um</span><span class="hora">00:10</span><span class="tag rec">RECEBIDO</span>
-          <p>Mensagem de exemplo inventada do servidor A.</p></div>
-        </article>
-        <article class="msg" data-servidor="a">
-          <div class="avatar">M</div>
-          <div><span class="nome" style="color:#c4b5fd">Bot de exemplo</span><span class="hora">00:11</span><span class="tag env">ENVIADO</span>
-          <p>Resposta de exemplo inventada.</p></div>
-        </article>
-        <article class="msg" data-servidor="b">
-          <div class="avatar">D</div>
-          <div><span class="nome" style="color:#93c5fd">Exemplo Dois</span><span class="hora">00:12</span><span class="tag rec">RECEBIDO</span>
-          <p>Mensagem de exemplo inventada do servidor B.</p></div>
-        </article>
-        <article class="msg" data-servidor="privados">
-          <div class="avatar">P</div>
-          <div><span class="nome" style="color:#fcd34d">Exemplo Privado</span><span class="hora">00:13</span><span class="tag rec">RECEBIDO</span>
-          <p>Conversa privada de exemplo inventada.</p></div>
-        </article>
+      <h2>Mensagens (contagem ao vivo)</h2>
+      <div class="cards">
+        <div class="card"><div class="numero" id="recebidas">—</div><small>recebidas desde que o bot ligou</small></div>
+        <div class="card"><div class="numero" id="enviadas">—</div><small>enviadas pela Muse desde que o bot ligou</small></div>
+        <div class="card"><div class="numero" id="fila">—</div><small>na fila esperando resposta agora</small></div>
+        <div class="card"><div class="numero" id="membros">—</div><small>membros nos dois servidores</small></div>
       </div>
+      <h2>Últimas leituras</h2>
+      <div id="leituras"><div class="linha"><span>aguardando primeira leitura…</span></div></div>
     </main>
 
     <aside class="col">
-      <h2>Resumo</h2>
-      <div class="resumo-linha"><span>Mensagens</span><b>—</b></div>
-      <div class="resumo-linha"><span>Recebidas</span><b>—</b></div>
-      <div class="resumo-linha"><span>Enviadas</span><b>—</b></div>
-      <div class="resumo-linha"><span>Membros</span><b>—</b></div>
-      <div class="resumo-linha"><span>Online</span><b>—</b></div>
-
-      <h2>Quem mais falou</h2>
-      <div class="resumo-linha"><span>Exemplo Um</span><b>—</b></div>
-      <div class="resumo-linha"><span>Exemplo Dois</span><b>—</b></div>
-      <div class="resumo-linha"><span>Bot de exemplo</span><b>—</b></div>
+      <h2>Status do bot</h2>
+      <div class="linha"><span>Bot</span><b id="st-bot">—</b></div>
+      <div class="linha"><span>Servidores</span><b id="st-servidores">—</b></div>
+      <div class="linha"><span>Ping</span><b id="st-ping">—</b></div>
+      <div class="linha"><span>No ar há</span><b id="st-uptime">—</b></div>
+      <div class="linha"><span>Manutenção</span><b id="st-manutencao">—</b></div>
+      <div class="linha"><span>Última atualização</span><b id="st-quando">—</b></div>
     </aside>
   </div>
 
   <section class="embaixo">
-    <div class="card">
-      <h2 class="warn">Conversas suspeitas</h2>
-      <p>Área separada no painel vivo para golpe, senha/código, Pix, ameaça e dado pessoal.</p>
-    </div>
-    <div class="card">
-      <h2>Modo Manutenção</h2>
-      <p>Botão no painel vivo, desligado por padrão. Ligado, o bot só responde o aviso de manutenção.</p>
-    </div>
-    <div class="card">
-      <h2>Membros · entrada/saída</h2>
-      <p>Lista de membros e registro de entrada e saída ficam no painel vivo.</p>
-    </div>
-    <div class="card">
-      <h2>Fila da Muse</h2>
-      <p>Estado da fila de respostas aparece no painel vivo.</p>
-    </div>
+    <div class="card"><h2>O que aparece aqui</h2>
+      <p>Números ao vivo do bot: servidores, membros, canais, cargos, mensagens recebidas e enviadas (contagem), fila, ping e manutenção.</p></div>
+    <div class="card"><h2>O que não aparece aqui</h2>
+      <p>Este link do GitHub é público: qualquer pessoa com o link abre. Por isso nome de membro, conversa e mensagem escrita ficam só no painel privado do dono, nunca aqui.</p></div>
+    <div class="card"><h2>Membros online</h2>
+      <p>A contagem de quem está online com nome fica no painel privado. Aqui vai o total de membros de cada servidor, atualizado ao vivo.</p></div>
   </section>
-
-  <footer>Versão estática, só casca visual com dados de exemplo inventados. Nenhuma mensagem real, nome real ou segredo fica neste repositório. O painel vivo fica no Muse privado.</footer>
+  <footer>Sem nome real, sem mensagem real, sem senha e sem token nesta página. Só números agregados do bot.</footer>
 </div>
 
 <script>
-  var titulos = {todos:"Mensagens · Todos", a:"Mensagens · Servidor de exemplo A",
-    b:"Mensagens · Servidor de exemplo B", privados:"Mensagens · Privados"};
-  document.querySelectorAll(".servidor").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      document.querySelectorAll(".servidor").forEach(function(b){ b.classList.remove("ativo"); });
-      btn.classList.add("ativo");
-      var f = btn.getAttribute("data-filtro");
-      document.getElementById("titulo-feed").textContent = titulos[f];
-      document.querySelectorAll("#feed .msg").forEach(function(m){
-        m.style.display = (f === "todos" || m.getAttribute("data-servidor") === f) ? "" : "none";
+var BASE = "https://discord-bot-production-5d2beeaa.up.railway.app";
+var historico = [], ultimoTotal = null;
+function $(id){return document.getElementById(id)}
+function fmtTempo(s){ if(s==null) return "—"; var h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+  return h>0 ? h+"h "+m+"min" : m+"min "+(s%60)+"s"; }
+setInterval(function(){ $("relogio").textContent = new Date().toLocaleTimeString("pt-BR"); }, 1000);
+
+function desenhaGrafico(){
+  var max = Math.max.apply(null, historico.concat([1]));
+  $("grafico").innerHTML = historico.map(function(v){
+    return '<div class="barra" style="height:'+Math.max(4, Math.round(v/max*100))+'%"></div>';
+  }).join("");
+}
+function leitura(txt){
+  var d = document.createElement("div"); d.className = "linha";
+  d.innerHTML = "<span>"+new Date().toLocaleTimeString("pt-BR")+"</span><b></b>";
+  d.querySelector("b").textContent = txt;
+  var box = $("leituras");
+  if (box.firstChild && box.firstChild.textContent.indexOf("aguardando") > -1) box.innerHTML = "";
+  box.prepend(d);
+  while (box.children.length > 8) box.removeChild(box.lastChild);
+}
+function aplica(d){
+  var online = !!d.online;
+  $("selo-bot").innerHTML = online
+    ? '<span class="pulso"></span>bot online · ao vivo'
+    : '<span class="warn">●</span> bot sem sinal';
+  $("st-bot").textContent = online ? "online" : "sem sinal";
+  $("st-bot").className = online ? "ok" : "warn";
+  $("st-quando").textContent = new Date().toLocaleTimeString("pt-BR");
+  if (d.servidores) {
+    $("st-servidores").textContent = d.servidores.length;
+    $("membros").textContent = d.total_membros;
+    $("recebidas").textContent = d.mensagens_recebidas;
+    $("enviadas").textContent = d.mensagens_enviadas;
+    $("fila").textContent = d.fila;
+    $("st-ping").textContent = d.ping_ms != null ? d.ping_ms + " ms" : "—";
+    $("st-uptime").textContent = fmtTempo(d.no_ar_segundos);
+    $("st-manutencao").textContent = d.manutencao ? "ligada" : "desligada";
+    $("st-manutencao").className = d.manutencao ? "amber" : "ok";
+    $("servidores").innerHTML = d.servidores.map(function(s){
+      return '<div class="servidor"><b>'+s.rotulo+'</b><small><span class="ok">●</span> bot conectado</small>'
+        + '<div class="linha"><span>Membros</span><b>'+s.membros+'</b></div>'
+        + '<div class="linha"><span>Canais de texto</span><b>'+s.canais_texto+'</b></div>'
+        + '<div class="linha"><span>Canais de voz</span><b>'+s.canais_voz+'</b></div>'
+        + '<div class="linha"><span>Cargos</span><b>'+s.cargos+'</b></div></div>';
+    }).join("");
+    var total = d.mensagens_recebidas + d.mensagens_enviadas;
+    if (ultimoTotal != null) {
+      historico.push(Math.max(0, total - ultimoTotal));
+      if (historico.length > 24) historico.shift();
+      desenhaGrafico();
+    }
+    ultimoTotal = total;
+    leitura(d.mensagens_recebidas + " recebidas · " + d.mensagens_enviadas + " enviadas · fila " + d.fila);
+  } else {
+    $("st-servidores").textContent = d.guilds;
+    $("fila").textContent = d.queue;
+    $("st-manutencao").textContent = d.maintenance ? "ligada" : "desligada";
+    leitura("bot " + (online ? "online" : "sem sinal") + " · fila " + d.queue);
+  }
+}
+function busca(){
+  fetch(BASE + "/stats", {cache:"no-store"}).then(function(r){
+    if (!r.ok) throw new Error(r.status); return r.json();
+  }).then(aplica).catch(function(){
+    fetch(BASE + "/health", {cache:"no-store"}).then(function(r){ return r.json(); })
+      .then(aplica).catch(function(){
+        $("selo-bot").innerHTML = '<span class="amber">●</span> aguardando atualização do bot';
+        leitura("sem leitura agora, tentando de novo em 5s");
       });
-    });
   });
+}
+busca(); setInterval(busca, 5000);
 </script>
 </body>
 </html>
