@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel dos Servidores — privado</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#000;color:#f2eefc}
+  .janela{max-width:1280px;margin:18px auto;background:linear-gradient(160deg,#1b1230,#120c22 60%,#0d0819);
+    border:1px solid #3a2d5c;border-radius:20px;overflow:hidden;box-shadow:0 18px 60px rgba(88,40,180,.35)}
+  .topo{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #2c2149;flex-wrap:wrap}
+  .bolinha{width:12px;height:12px;border-radius:50%}
+  .b1{background:#ff5f57}.b2{background:#febc2e}.b3{background:#28c840}
+  .topo h1{font-size:18px;margin:0 6px}
+  .selo{background:#241a40;border:1px solid #4a3678;color:#cdbcf5;border-radius:999px;padding:3px 12px;font-size:13px}
+  .selo .ok{color:#7ee2a0}
+  .grade{display:grid;grid-template-columns:280px 1fr 260px;gap:0;min-height:560px}
+  .col{padding:16px}
+  .col+.col{border-left:1px solid #2c2149}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#b9aede;margin:14px 0 8px}
+  h2:first-child{margin-top:0}
+  .servidor{display:block;width:100%;text-align:left;background:#1e1538;border:1px solid #372a5e;color:#f2eefc;
+    border-radius:14px;padding:12px;margin:8px 0;cursor:pointer;font:inherit}
+  .servidor.ativo{border-color:#8b5cf6;background:#2a1c52}
+  .servidor b{display:block;font-size:15px}
+  .servidor small{color:#b9aede}
+  .ok{color:#7ee2a0}.warn{color:#ffb3b3}
+  .canal{padding:6px 8px;border-radius:8px;color:#d8cdf5}
+  .canal:hover{background:#1e1538}
+  .barras{display:flex;align-items:flex-end;gap:6px;height:72px;margin-top:8px}
+  .barra{flex:1;background:linear-gradient(180deg,#a78bfa,#6d28d9);border-radius:6px 6px 0 0;min-height:6px}
+  .msg{display:flex;gap:12px;padding:12px 8px;border-bottom:1px solid #241a40}
+  .avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,#7c3aed,#db2777);font-weight:700}
+  .msg .nome{font-weight:700}
+  .msg .hora{color:#8f81b8;font-size:12px;margin-left:8px}
+  .msg p{margin:4px 0 0;color:#e6defc}
+  .tag{font-size:11px;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+  .rec{background:#12351f;color:#7ee2a0}.env{background:#2a1c52;color:#cdbcf5}
+  .resumo-linha{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #241a40}
+  .resumo-linha span{color:#b9aede}
+  .embaixo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:16px;
+    border-top:1px solid #2c2149}
+  .card{background:#180f2e;border:1px solid #372a5e;border-radius:16px;padding:16px}
+  .card h2{margin-top:0}
+  .card p,.card small{color:#b9aede}
+  footer{padding:0 18px 18px;color:#8f81b8;font-size:13px}
+  @media(max-width:900px){
+    .grade{grid-template-columns:1fr}
+    .col+.col{border-left:0;border-top:1px solid #2c2149}
+    .servidores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .servidor{margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="janela">
+  <div class="topo">
+    <span class="bolinha b1"></span><span class="bolinha b2"></span><span class="bolinha b3"></span>
+    <h1>Painel dos Servidores</h1>
+    <span class="selo"><span class="ok">●</span> bot online · ao vivo</span>
+    <span class="selo">Privado — só o dono</span>
+  </div>
+
+  <div class="grade">
+    <aside class="col">
+      <h2>Servidores</h2>
+      <div class="servidores">
+        <button class="servidor ativo" data-filtro="todos"><b>Todos</b><small>os dois juntos</small></button>
+        <button class="servidor" data-filtro="a"><b>Servidor de exemplo A</b><small><span class="ok">●</span> bot conectado</small></button>
+        <button class="servidor" data-filtro="b"><b>Servidor de exemplo B</b><small><span class="ok">●</span> bot conectado</small></button>
+        <button class="servidor" data-filtro="privados"><b>Privados</b><small>conversas do bot</small></button>
+      </div>
+
+      <h2>Canais</h2>
+      <div class="canal"># geral</div>
+      <div class="canal"># comandos</div>
+      <div class="canal"># boas-vindas</div>
+
+      <h2>Movimentação por hora</h2>
+      <div class="barras" aria-hidden="true">
+        <div class="barra" style="height:30%"></div><div class="barra" style="height:55%"></div>
+        <div class="barra" style="height:40%"></div><div class="barra" style="height:80%"></div>
+        <div class="barra" style="height:65%"></div><div class="barra" style="height:100%"></div>
+        <div class="barra" style="height:75%"></div><div class="barra" style="height:50%"></div>
+      </div>
+    </aside>
+
+    <main class="col">
+      <h2 id="titulo-feed">Mensagens · Todos</h2>
+      <div id="feed">
+        <article class="msg" data-servidor="a">
+          <div class="avatar">E</div>
+          <div><span class="nome" style="color:#f9a8d4">Exemplo Um</span><span class="hora">00:10</span><span class="tag rec">RECEBIDO</span>
+          <p>Mensagem de exemplo inventada do servidor A.</p></div>
+        </article>
+        <article class="msg" data-servidor="a">
+          <div class="avatar">M</div>
+          <div><span class="nome" style="color:#c4b5fd">Bot de exemplo</span><span class="hora">00:11</span><span class="tag env">ENVIADO</span>
+          <p>Resposta de exemplo inventada.</p></div>
+        </article>
+        <article class="msg" data-servidor="b">
+          <div class="avatar">D</div>
+          <div><span class="nome" style="color:#93c5fd">Exemplo Dois</span><span class="hora">00:12</span><span class="tag rec">RECEBIDO</span>
+          <p>Mensagem de exemplo inventada do servidor B.</p></div>
+        </article>
+        <article class="msg" data-servidor="privados">
+          <div class="avatar">P</div>
+          <div><span class="nome" style="color:#fcd34d">Exemplo Privado</span><span class="hora">00:13</span><span class="tag rec">RECEBIDO</span>
+          <p>Conversa privada de exemplo inventada.</p></div>
+        </article>
+      </div>
+    </main>
+
+    <aside class="col">
+      <h2>Resumo</h2>
+      <div class="resumo-linha"><span>Mensagens</span><b>—</b></div>
+      <div class="resumo-linha"><span>Recebidas</span><b>—</b></div>
+      <div class="resumo-linha"><span>Enviadas</span><b>—</b></div>
+      <div class="resumo-linha"><span>Membros</span><b>—</b></div>
+      <div class="resumo-linha"><span>Online</span><b>—</b></div>
+
+      <h2>Quem mais falou</h2>
+      <div class="resumo-linha"><span>Exemplo Um</span><b>—</b></div>
+      <div class="resumo-linha"><span>Exemplo Dois</span><b>—</b></div>
+      <div class="resumo-linha"><span>Bot de exemplo</span><b>—</b></div>
+    </aside>
+  </div>
+
+  <section class="embaixo">
+    <div class="card">
+      <h2 class="warn">Conversas suspeitas</h2>
+      <p>Área separada no painel vivo para golpe, senha/código, Pix, ameaça e dado pessoal.</p>
+    </div>
+    <div class="card">
+      <h2>Modo Manutenção</h2>
+      <p>Botão no painel vivo, desligado por padrão. Ligado, o bot só responde o aviso de manutenção.</p>
+    </div>
+    <div class="card">
+      <h2>Membros · entrada/saída</h2>
+      <p>Lista de membros e registro de entrada e saída ficam no painel vivo.</p>
+    </div>
+    <div class="card">
+      <h2>Fila da Muse</h2>
+      <p>Estado da fila de respostas aparece no painel vivo.</p>
+    </div>
+  </section>
+
+  <footer>Versão estática, só casca visual com dados de exemplo inventados. Nenhuma mensagem real, nome real ou segredo fica neste repositório. O painel vivo fica no Muse privado.</footer>
+</div>
+
+<script>
+  var titulos = {todos:"Mensagens · Todos", a:"Mensagens · Servidor de exemplo A",
+    b:"Mensagens · Servidor de exemplo B", privados:"Mensagens · Privados"};
+  document.querySelectorAll(".servidor").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".servidor").forEach(function(b){ b.classList.remove("ativo"); });
+      btn.classList.add("ativo");
+      var f = btn.getAttribute("data-filtro");
+      document.getElementById("titulo-feed").textContent = titulos[f];
+      document.querySelectorAll("#feed .msg").forEach(function(m){
+        m.style.display = (f === "todos" || m.getAttribute("data-servidor") === f) ? "" : "none";
+      });
+    });
+  });
+</script>
+</body>
+</html>
